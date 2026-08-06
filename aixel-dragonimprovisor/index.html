@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#07070d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>AiXel Dragon ImproVisor — AI Jazz Improvisation Engine</title>
+<title>AiXel Dragon Melody — AI Harmonic Melody Engine</title>
 <style>
 :root{
   --bg:#07070d; --bg2:#0b0b15; --card:#13131f; --card2:#181826;
@@ -272,7 +272,7 @@ textarea{min-height:110px;resize:vertical;font-family:var(--font-m);font-size:.9
 <body>
 <div id="app">
   <div id="topbar">
-    <button class="tbtn" onclick="ADI.toast('AiXel Dragon ImproVisor — moteur V2 web')">⟵&nbsp; AiXel</button>
+    <button class="tbtn" onclick="ADI.toast('AiXel Dragon Melody — moteur V2 web')">⟵&nbsp; AiXel</button>
     <button class="tbtn" onclick="ADI.publishInfo()">Publish</button>
   </div>
 
@@ -280,8 +280,8 @@ textarea{min-height:110px;resize:vertical;font-family:var(--font-m);font-size:.9
   <section class="tabpage active" id="page-source">
     <div class="brandcard">
       <img id="brandlogo" alt="ADI Dragon logo">
-      <h1>AiXel <small>Dragon ImproVisor</small></h1>
-      <div class="tag">AI Jazz Improvisation Engine</div>
+      <h1>AiXel <small>Dragon Melody</small></h1>
+      <div class="tag">AI Harmonic Melody Engine</div>
     </div>
 
     <div class="pagetitle">Source Input</div>
@@ -376,7 +376,7 @@ textarea{min-height:110px;resize:vertical;font-family:var(--font-m);font-size:.9
   <!-- ================= CONTEXT ================= -->
   <section class="tabpage" id="page-context">
     <div class="pagetitle">Harmonic Context</div>
-    <div class="pagesub">Axel's limited harmonic dictionary</div>
+    <div class="pagesub">Axel's harmonic language — real ATR substitutions</div>
 
     <div class="btnrow">
       <button class="btn b-cyan" id="modeManual" data-act="ctx-mode-manual">▭ &nbsp;Manual Grid</button>
@@ -505,7 +505,7 @@ textarea{min-height:110px;resize:vertical;font-family:var(--font-m);font-size:.9
       <button class="btn" data-act="reset-data" style="color:var(--red);border-color:rgba(240,101,101,.4)">↺&nbsp; Reset Data</button>
     </div>
     <div style="text-align:center;color:var(--txt3);font-size:.8rem;margin:22px 0 8px">
-      AiXel Dragon ImproVisor · Engine V2 web · © Axel Fisch — AiXel Studio
+      AiXel Dragon Melody · Engine V2 web · © Axel Fisch — AiXel Studio
     </div>
   </section>
 </div>
@@ -524,7 +524,7 @@ textarea{min-height:110px;resize:vertical;font-family:var(--font-m);font-size:.9
 <script>
 "use strict";
 /* ============================================================
-   AiXel Dragon ImproVisor — Engine V2 (web, single-file)
+   AiXel Dragon Melody — Engine V2 (web, single-file)
    Pipeline: Source -> parsedHarmonic -> EngineGenerationPayload
    -> MidiGenerationPlan -> NoteEventPlan -> Sanitize -> MIDI/JSON/Audio
    ============================================================ */
@@ -611,21 +611,32 @@ const SCALES = {
 
 /* qualities: tones = chord tones (pc offsets), scale = default scale, alt = scale when chromaticism high */
 const QUALITIES = [
-  {re:/^(maj7|Δ7|Δ|ma7|M7)(\(?(#11|9\+? ?#11|5\+)\)?)?$/i, id:"maj7", tones:[0,4,7,11], scale:"ionian", alt:"lydian"},
-  {re:/^(maj9|Δ9)$/i, id:"maj9", tones:[0,4,7,11,2], scale:"ionian", alt:"lydian"},
+  {re:/^(maj7|Δ7|Δ|ma7)(\(?(#11|9\+? ?#11|5\+)\)?)?$/i, id:"maj7", tones:[0,4,7,11], scale:"ionian", alt:"lydian"},
+  {re:/^(maj9|Δ9)(\(?#11\)?)?$/i, id:"maj9", tones:[0,4,7,11,2], scale:"ionian", alt:"lydian"},
   {re:/^(6\/9|69)$/i, id:"69", tones:[0,4,7,9,2], scale:"ionian", alt:"lydian"},
   {re:/^(m7b5|ø7?|min7b5|-7b5)$/i, id:"m7b5", tones:[0,3,6,10], scale:"locrian", alt:"locrian"},
   {re:/^(dim7|o7|°7|dim)$/i, id:"dim7", tones:[0,3,6,9], scale:"whole_half", alt:"whole_half"},
   {re:/^(m6|min6|-6)(\(?maj7\)?)?$/i, id:"m6", tones:[0,3,7,9], scale:"melodic_minor", alt:"melodic_minor"},
   {re:/^(m(aj)?(\(?maj7\)?)|m\(maj7\)|minmaj7|mΔ7?)$/i, id:"mMaj7", tones:[0,3,7,11], scale:"melodic_minor", alt:"melodic_minor"},
-  {re:/^(m7|min7|mi7|-7|m9|min9|m11)$/i, id:"m7", tones:[0,3,7,10], scale:"dorian", alt:"dorian"},
+  /* Axel harmonic engine v1.1 -- m9/m11/m13 and 9/11/13 used to be swallowed by the
+     plain m7 / dominant-7 buckets below, silently discarding the exact color tones
+     Axel writes into his chord symbols. Dedicated entries here let those tensions
+     actually drive guide-tone / solo note choice instead of disappearing. */
+  {re:/^(m13|min13|-13)$/i, id:"m13", tones:[0,3,7,10,2,5,9], scale:"dorian", alt:"dorian"},
+  {re:/^(m11|min11|-11)$/i, id:"m11", tones:[0,3,7,10,2,5], scale:"dorian", alt:"dorian"},
+  {re:/^(m9#5|m9\(?5\+\)?|min9#5)$/i, id:"m9#5", tones:[0,3,8,10,2], scale:"melodic_minor", alt:"melodic_minor"},
+  {re:/^(m9|min9|-9)$/i, id:"m9", tones:[0,3,7,10,2], scale:"dorian", alt:"dorian"},
+  {re:/^(m7|min7|mi7|-7)$/i, id:"m7", tones:[0,3,7,10], scale:"dorian", alt:"dorian"},
   {re:/^(m|min|mi|-)$/i, id:"min", tones:[0,3,7], scale:"aeolian", alt:"dorian"},
   {re:/^(7sus4?|sus4?7?|9sus4?)$/i, id:"7sus", tones:[0,5,7,10], scale:"mixolydian", alt:"mixolydian"},
   {re:/^(sus2)$/i, id:"sus2", tones:[0,2,7], scale:"mixolydian", alt:"mixolydian"},
   {re:/^(7alt|alt|7\(?b9#9\)?|7b9|7#9|7b13|7#5b9)$/i, id:"7alt", tones:[0,4,10,1], scale:"altered", alt:"altered"},
   {re:/^(7#11|9#11|13#11)$/i, id:"7#11", tones:[0,4,7,10], scale:"lydian_dominant", alt:"lydian_dominant"},
   {re:/^(7(5\+|#5|aug)|aug7|\+7|9\(?5\+\)?)$/i, id:"7#5", tones:[0,4,8,10], scale:"whole_tone", alt:"whole_tone"},
-  {re:/^(13|9|7|dom7?)$/i, id:"7", tones:[0,4,7,10], scale:"mixolydian", alt:"half_whole"},
+  {re:/^(13)$/i, id:"13", tones:[0,4,7,10,2,9], scale:"mixolydian", alt:"lydian_dominant"},
+  {re:/^(11)$/i, id:"11", tones:[0,4,7,10,2,5], scale:"mixolydian", alt:"lydian_dominant"},
+  {re:/^(9)$/i, id:"9", tones:[0,4,7,10,2], scale:"mixolydian", alt:"half_whole"},
+  {re:/^(7|dom7?)$/i, id:"7", tones:[0,4,7,10], scale:"mixolydian", alt:"half_whole"},
   {re:/^(aug|\+|5\+)$/i, id:"aug", tones:[0,4,8], scale:"whole_tone", alt:"whole_tone"},
   {re:/^(add9)$/i, id:"add9", tones:[0,4,7,2], scale:"ionian", alt:"ionian"},
   {re:/^(6)$/i, id:"6", tones:[0,4,7,9], scale:"ionian", alt:"ionian"},
@@ -752,7 +763,7 @@ function buildEnginePayload(){
   const chordPreview = [];
   parsed.bars.forEach(b => b.chords.forEach(c => chordPreview.push(c.normalized)));
   const payload = {
-    appId:"AiXel-DraGonImproVisor", version:SCHEMA, sessionId:S.sessionId,
+    appId:"AiXel-DragonMelody", version:SCHEMA, sessionId:S.sessionId,
     selectedTakeId:S.selectedTakeId, generatedAt:new Date().toISOString(),
     source:{ sourceId: S.activeSource?S.activeSource.id:"context-grid",
       sourceName: S.activeSource?S.activeSource.name:(S.source.keyCenter+" progression"),
@@ -886,13 +897,49 @@ function ev(bar, tickInBar, durationTicks, midiNote, velocity, bpb){
 // Guide tones per quality id (intervals from root). Maps our parser ids.
 const GUIDE_TONES = {
   maj:[4,7], maj7:[4,11], maj9:[4,11,14], "69":[4,9,14], "6":[4,9], "maj7#11":[4,11,18], "7#11alt":[4,11,18],
-  min:[3,7], m7:[3,10], m9:[3,10,14], m11:[3,10,17], m6:[3,9], mMaj7:[3,11], m7b5:[3,6,10],
-  "7":[4,10], "9":[4,10,14], "13":[4,10,21], "7sus":[5,10], sus2:[2,7],
+  min:[3,7], m7:[3,10], m9:[3,10,14], m11:[3,10,17], m13:[3,10,14,21], "m9#5":[3,8,10,14], m6:[3,9], mMaj7:[3,11], m7b5:[3,6,10],
+  "7":[4,10], "9":[4,10,14], "11":[4,10,14,17], "13":[4,10,21], "7sus":[5,10], sus2:[2,7],
   "7alt":[4,10,13,15], "7b9":[4,10,13], "7#9":[4,10,15], "7b13":[4,10,20], "7#11":[4,10,18], "7#5":[4,8,10],
   dim7:[3,6,9], aug:[4,8], sus4:[5,10], add9:[4,14]
 };
 // available tension offsets per arc, used when chromaticism/tension high
 const TENSION_OFFSETS = [1,6,10,13,-1]; // b9, #11, b13 etc.
+
+/* ============================================================
+   Axel's real ATR (Approach -> Tension -> Resolution) substitution table.
+   Ported from Axel's own harmonic-language documents (source: "Table of
+   Different Ways to Approach Cmaj or Cmin", cross-referenced across his
+   PDF library / AIXEL_MASTER_MODEL_2025_FULL.json). Every row is stored
+   as semitone offsets from the tonic + a chord-quality suffix that
+   parseChordSymbol() already understands, so it transposes to any of the
+   12 keys and replaces the earlier ii-V-I-only placeholder used by the
+   Context tab's "AI Generator".
+   ============================================================ */
+const CHROMATIC_AXEL = ["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
+function axelTranspose(tonicName, semitoneOffset){
+  const idx = CHROMATIC_AXEL.indexOf(tonicName);
+  const base = idx===-1 ? 0 : idx;
+  return CHROMATIC_AXEL[(base + semitoneOffset + 12) % 12];
+}
+const ATR_MAJOR = [
+  { approach:{iv:2,  q:"m7"},   tension:{iv:7,  q:"7"},    label:"Standard ii-V-I" },
+  { approach:{iv:9,  q:"m7"},   tension:{iv:8,  q:"maj9"}, label:"Sub V with maj9" },
+  { approach:{iv:9,  q:"m7"},   tension:{iv:8,  q:"dim"},  label:"Sub V with dim" },
+  { approach:{iv:5,  q:"m7"},   tension:{iv:10, q:"7"},    label:"Sub via bVII7" },
+  { approach:{iv:10, q:"m7"},   tension:{iv:11, q:"dim"},  label:"Sub via leading-tone dim" },
+  { approach:{iv:5,  q:"m"},    tension:{iv:0,  q:"11"},   label:"Pedal tonic tension" },
+  { approach:{iv:8,  q:"m7"},   tension:{iv:1,  q:"7"},    label:"Tritone sub of V (Db7 for G7)" },
+  { approach:{iv:2,  q:"m7"},   tension:{iv:1,  q:"maj7"}, label:"Chromatic maj7 approach" },
+  { approach:{iv:2,  q:"m7"},   tension:{iv:2,  q:"dim"},  label:"ii to ii-dim" },
+  { approach:{iv:10, q:"m7"},   tension:{iv:3,  q:"7"},    label:"Sub via bIII7" },
+  { approach:{iv:6,  q:"maj7"}, tension:{iv:5,  q:"m7"},   label:"Modal interchange approach" },
+  { approach:{iv:5,  q:"m7"},   tension:{iv:5,  q:"dim"},  label:"iv to iv-dim" }
+];
+// Axel's source material only documents one minor-resolution ATR row so far;
+// more can be added here as soon as they're found in his library.
+const ATR_MINOR = [
+  { approach:{iv:2, q:"m7b5"}, tension:{iv:7, q:"7b9"}, label:"Standard iiø-V-i (minor)" }
+];
 
 function arcForBar(barInPhrase, barsPerPhrase, tensionBias, rng){
   const p = barsPerPhrase<=1 ? 0.5 : barInPhrase/(barsPerPhrase-1);
@@ -1319,14 +1366,24 @@ function generateProgression(keyCenter, complexity, promptText){
     bars = [`${N(0)}7`,`${N(5)}7`,`${N(0)}7`,"%",`${N(5)}7`,"%",`${N(0)}7`,`${N(9)}7`,`${N(2)}m7`,`${N(7)}7`,`${N(0)}7`, complexity>=4?`${N(2)}m7 ${N(7)}7`:`${N(7)}7`];
   } else if (wantModal){
     bars = [`${N(0)}m7`,"%",`${N(5)}m7`,"%",`${N(0)}m7`,"%",`${N(10)}maj7`,`${N(0)}m7`];
-  } else if (minor){
-    bars = [`${N(0)}m7`,`${N(5)}m7`,`${N(2)}m7b5`,`${N(7)}7alt`,`${N(0)}m7`, complexity>=4?`${N(8)}maj7 ${N(1)}7#11`:`${N(8)}maj7`,`${N(2)}m7b5 ${N(7)}7`,`${N(0)}m6`];
   } else {
-    bars = [`${N(0)}maj7`, complexity>=3?`${N(9)}7`:`${N(9)}m7`, `${N(2)}m7`,`${N(7)}7`,
-            `${N(0)}maj7`, complexity>=4?`${N(7)}m7 ${N(0)}7`:`${N(4)}m7`,
-            complexity>=4?`${N(5)}maj7 ${N(10)}7#11`:`${N(5)}maj7`,
-            complexity>=3?`${N(2)}m7 ${N(7)}7`:`${N(7)}7`];
-    if (wantBossa) bars[5] = `${N(5)}maj7`;
+    // Axel's real ATR substitution chains, transposed to the chosen key --
+    // replaces the earlier hardcoded ii-V-I / triad templates.
+    const tonicNoteName = CHROMATIC_AXEL[rootPc];
+    const respellRoot = name => { const pcv = CHROMATIC_AXEL.indexOf(name); return pcv===-1?name:(flat?PC_NAME_FLAT:PC_NAME_SHARP)[pcv]; };
+    const table = minor ? ATR_MINOR : ATR_MAJOR;
+    const rowCount = Math.max(1, Math.min(table.length, Math.round(complexity*2.2)));
+    const resChord = respellRoot(tonicNoteName) + (minor ? "mMaj7" : "maj7");
+    bars = [resChord];
+    for (let i=0;i<rowCount;i++){
+      const row = table[i % table.length];
+      const approachChord = respellRoot(axelTranspose(tonicNoteName, row.approach.iv)) + row.approach.q;
+      const tensionChord = respellRoot(axelTranspose(tonicNoteName, row.tension.iv)) + row.tension.q;
+      bars.push(approachChord, tensionChord);
+      if (i % 2 === 1) bars.push(resChord); // periodic grounding back to the tonic
+    }
+    bars.push(resChord);
+    if (wantBossa && bars.length>5) bars[5] = `${N(5)}maj7`;
     if (complexity>=5) bars.push(`${N(4)}m7b5 ${N(9)}7alt`,`${N(2)}m7 ${N(7)}7alt`,`${N(0)}69`,"%");
   }
   return bars.join(" | ");
@@ -1423,7 +1480,7 @@ function doExportMidi(eventsOverride, nameHint){
 }
 function doExportJson(){
   const bundle = {
-    appId:"AiXel-DraGonImproVisor", schemaVersion:SCHEMA, exportedAt:new Date().toISOString(),
+    appId:"AiXel-DragonMelody", schemaVersion:SCHEMA, exportedAt:new Date().toISOString(),
     selectedSource: S.activeSource || { name:S.source.keyCenter+" progression", grid:S.ctxGrid.filter(Boolean) },
     parsedHarmonic: S.parsedHarmonic,
     selectedStyle: { id:S.styleId, ...STYLES[S.styleId], visParams: currentVisParams() },
@@ -1665,8 +1722,8 @@ function timeAgo(ts){
   if (s<86400) return Math.floor(s/3600)+" h ago"; return Math.floor(s/86400)+" d ago";
 }
 function analyzeATR(parsed){
-  // approach/tension/resolution: detect ii-V-I motion
-  let has25 = false, hasAlt = false, hasMM = false;
+  // approach/tension/resolution: detect ii-V-I motion + Axel's tritone-sub pattern
+  let has25 = false, hasAlt = false, hasMM = false, hasTritoneSub = false;
   parsed.bars.forEach(b=>b.chords.forEach(c=>{
     if (c.quality==="7alt"||c.quality==="7#5") hasAlt = true;
     if (c.quality==="m6"||c.quality==="mMaj7") hasMM = true;
@@ -1676,7 +1733,13 @@ function analyzeATR(parsed){
     if (flat[i].quality.startsWith("m7") && flat[i+1].quality==="7" &&
         ((flat[i].rootPc - flat[i+1].rootPc+12)%12===5 || (flat[i+1].rootPc-flat[i].rootPc+12)%12===5)) has25 = true;
   }
-  return { pattern: has25 ? "2-5-1" : "Modal / static",
+  // Axel ATR "Tritone sub of V (Db7 for G7)": two dominant chords a tritone apart in sequence
+  for (let i=0;i<flat.length-1;i++){
+    const q0 = flat[i].quality, q1 = flat[i+1].quality;
+    if ((q0==="7"||q0==="7alt"||q0==="9"||q0==="13") && (q1==="7"||q1==="7alt"||q1==="9"||q1==="13") &&
+        (flat[i+1].rootPc-flat[i].rootPc+12)%12===6) hasTritoneSub = true;
+  }
+  return { pattern: hasTritoneSub ? "Tritone substitution (Axel ATR)" : has25 ? "2-5-1" : "Modal / static",
            logic: hasAlt ? "Altered colors" : hasMM ? "Melodic minor" : "Diatonic" };
 }
 
@@ -1924,7 +1987,7 @@ document.addEventListener("click", (e)=>{
       5. <b>Settings</b> — debug counters, MIDI self-test, theme.</div></div>
       <div class="card"><div class="cardtitle">Grid syntax</div><div class="cardsub" style="margin-top:8px;line-height:1.7">
       | separates bars · spaces separate chords inside a bar · % repeats the previous bar ·
-      supported: maj7 Δ7 m7 7 m7b5 dim7 7alt 7#11 7#5 sus 6 m6 69 add9 9 13, roots with b/#.</div></div>`),
+      supported: maj7 Δ7 maj9 m7 m9 m11 m13 7 9 11 13 m7b5 dim7 7alt 7#11 7#5 sus 6 m6 69 add9, roots with b/#.</div></div>`),
     "selftest": ()=>{
       // generate a tiny known sequence and verify the bytes
       const test = [ {bar:1,beat:1,tick:0,durationTicks:240,midiNote:60,velocity:90,channel:0},
